@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sbms"
+version = "0.2.0"
+description = "Manage skills like databases: versioned skill storage and hybrid retrieval for agents."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "sqlalchemy>=2.0,<3",
+  "psycopg[binary]>=3.2,<4", "pgvector>=0.4,<1", "pydantic-settings>=2.7,<3",
+  "python-multipart>=0.0.20,<1", "PyYAML>=6,<7", "httpx>=0.28,<1",
+  "typer>=0.15,<1", "fastembed>=0.7,<1", "numpy>=2,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
+
+[project.scripts]
+sbms = "sbms.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sbms"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

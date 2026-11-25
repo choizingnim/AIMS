@@ -1,0 +1,50 @@
+[
+  {
+    "query": "把财报 PDF 里面的表格导出到 CSV",
+    "relevant": [
+      "pdf-tables"
+    ]
+  },
+  {
+    "query": "Give me a concise overview of this research article",
+    "relevant": [
+      "paper-summary"
+    ]
+  },
+  {
+    "query": "用实验数据画一张带坐标轴标签的图",
+    "relevant": [
+      "chart-builder"
+    ]
+  },
+  {
+    "query": "将这段中文转换成英文",
+    "relevant": [
+      "text-translator"
+    ]
+  },
+  {
+    "query": "Find defects introduced by this patch",
+    "relevant": [
+      "code-review"
+    ]
+  },
+  {
+    "query": "这次讨论决定了什么，谁负责下一步",
+    "relevant": [
+      "meeting-notes"
+    ]
+  },
+  {
+    "query": "Remove duplicate rows and normalize column types",
+    "relevant": [
+      "csv-cleaner"
+    ]
+  },
+  {
+    "query": "Check API edge cases with automated tests",
+    "relevant": [
+      "test-writer"
+    ]
+  }
+]

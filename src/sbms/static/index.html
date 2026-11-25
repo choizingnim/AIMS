@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SBMS · SkillBase</title><link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script></head>
+<body>
+<header><a class="brand" href="/">S<span>B</span>MS <small>v0.2</small></a><span class="tagline">Manage Skills Like Databases.</span><a href="/docs">API 文档 ↗</a></header>
+<main>
+<section class="intro"><div class="eyebrow">YOUR ORGANIZATION'S CAPABILITIES</div><h1>技能有序，能力随取。</h1><p>汇集技能、保留版本，让 Agent 找到完成任务的方法。</p></section>
+<section class="toolbar" aria-label="连接设置"><label>API 密钥 <input type="password" id="api-key" placeholder="仅在服务启用认证时填写" autocomplete="off"></label><button id="connect" class="quiet">连接 / 刷新</button><span id="health" role="status">正在连接…</span></section>
+<section class="workspace">
+<div class="catalog">
+<div class="section-heading"><h2>Skill Library <span id="count">0</span></h2><button id="open-import">＋ 导入技能</button></div>
+<form id="search-form"><label class="sr-only" for="query">描述你需要的能力</label><div class="searchbox"><input id="query" placeholder="例如：从 PDF 提取表格，或 summarize a paper"><button type="submit">搜索</button></div><div class="filters"><label>检索方式<select id="mode"><option value="hybrid">混合检索</option><option value="semantic">语义检索</option><option value="keyword">关键词</option></select></label><label>命名空间<input id="namespace" placeholder="全部"></label><label>标签<input id="tags" placeholder="逗号分隔"></label><button type="button" class="quiet" id="clear">清除搜索</button></div></form>
+<div id="message" role="status" aria-live="polite"></div><div id="results" aria-label="技能列表"></div><div class="pagination"><button id="previous" class="quiet">上一页</button><span id="page-info"></span><button id="next" class="quiet">下一页</button></div>
+</div>
+<aside id="detail" aria-label="技能详情"><div class="empty-detail"><span class="glyph">⌘</span><h2>从一个技能开始</h2><p>导入技能目录的 ZIP，或从列表选择技能。<br>每一次更新，都有可追溯的版本。</p><code>uv run sbms import ./my-skill</code></div></aside>
+</section>
+<footer><span>SBMS · SkillBase Management System</span><span>检索 · 版本 · 按需加载</span></footer>
+</main>
+<dialog id="import-dialog"><form id="import-form"><h2>导入技能包</h2><p>ZIP 内应包含 SKILL.md，以及需要的脚本和资源。</p><label>技能 ZIP<input id="package" type="file" accept=".zip" required></label><label>命名空间<input id="import-namespace" value="default" required></label><label>标签<input id="import-tags" placeholder="例如：research,pdf"></label><label>来源（可选）<input id="source" placeholder="GitHub URL 或来源说明"></label><div id="import-status" role="status"></div><div class="dialog-actions"><button type="button" class="quiet" id="cancel-import">取消</button><button type="submit" id="submit-import">导入</button></div></form></dialog>
+</body></html>

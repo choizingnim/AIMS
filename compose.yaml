@@ -1,0 +1,39 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: sbms
+      POSTGRES_USER: sbms
+      POSTGRES_PASSWORD: ${SBMS_DB_PASSWORD:-sbms-local-development}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sbms -d sbms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:${SBMS_PORT:-8000}:8000"
+    environment:
+      SBMS_DATABASE_URL: postgresql+psycopg://sbms:${SBMS_DB_PASSWORD:-sbms-local-development}@db:5432/sbms
+      SBMS_DATA_DIR: /data
+      SBMS_API_KEY: ${SBMS_API_KEY:-}
+      SBMS_EMBEDDING_PROVIDER: ${SBMS_EMBEDDING_PROVIDER:-fastembed}
+      SBMS_EMBEDDING_MODEL: ${SBMS_EMBEDDING_MODEL:-sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2}
+      SBMS_EMBEDDING_BASE_URL: ${SBMS_EMBEDDING_BASE_URL:-https://api.openai.com/v1}
+      SBMS_EMBEDDING_API_KEY: ${SBMS_EMBEDDING_API_KEY:-}
+    volumes:
+      - packages:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+volumes:
+  postgres:
+  packages:
