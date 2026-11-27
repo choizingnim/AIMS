@@ -1,107 +1,134 @@
-# SBMS
+<div align="center">
+  <img src="src/sbms/static/logo.png" alt="AIMS" width="190">
+  <h1>Agent Infrastructure Management System</h1>
+  <p><strong>Make organizational expertise discoverable, reusable, and versioned.</strong></p>
+  <p>
+    <a href="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml"><img src="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/choizingnim/SBMS/releases"><img src="https://img.shields.io/github/v/release/choizingnim/SBMS?color=24292f" alt="Latest release"></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT license"></a>
+    <img src="https://img.shields.io/badge/Python-3.12%2B-24292f" alt="Python 3.12 or newer">
+  </p>
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
+  <p><a href="#quick-start">Quick start</a> · <a href="#a-tour-of-the-workspace">Screenshots</a> · <a href="docs/api.md">API</a> · <a href="docs/architecture.md">Architecture</a> · <a href="docs/roadmap.md">Roadmap</a></p>
+</div>
 
-**Manage Skills Like Databases.**
+AIMS is a self-hosted workspace for organizing the capabilities that agents can reuse. It evolves **SBMS — SkillBase Management System** into a broader Agent infrastructure project, starting with a working, versioned Skill library.
 
-[中文说明](README.zh-CN.md) · [Architecture](docs/architecture.md) · [API guide](docs/api.md) · [Roadmap](docs/roadmap.md)
+**v0.3.0 delivers the AIMS interface and department-based Skill workspace.** Import standard skill packages, discover them with multilingual hybrid search, inspect their resources, and load a specific revision through the API or CLI. MCP, Agents, and unified Assets are future modules with placeholder pages in this release.
 
-SBMS (SkillBase Management System) is a self-hosted catalog for agent skills. Import standard skill directories, retain immutable revisions, retrieve capabilities with keyword or multilingual semantic search, and load the exact version an agent needs.
+![AIMS home: platform introduction and navigation to Skills, MCP, Agents, and Assets](docs/images/aims-home.png)
+*The home page introduces the platform's direction: reusable knowledge, capability lifecycle management, and organizational learning. Skills is the implemented module; the other module entries describe the expansion path.*
 
-**v0.2.0** includes a browser interface, REST API, CLI, local multilingual embeddings, hybrid retrieval, SQLite for local use, and PostgreSQL + pgvector deployment. It manages and distributes skill packages; execution stays with your agent runtime.
+## What is available today?
+
+| Area | Status | What this release provides |
+|---|---|---|
+| Skill library | Available | Standard ZIP import/export, instructions and resources, tags and source records |
+| Version management | Available | Immutable content revisions, active-version switching, disable/deprecate, soft-delete and restore |
+| Departments | Available | Seven department views, filtered listing/search and direct links to skill details |
+| Capability discovery | Available | Keyword, multilingual semantic and RRF hybrid search; namespace/tag/department filters |
+| Agent integration | Available | REST API, pinned revision loading, resource downloads and a runnable client example |
+| Deployment | Available | Local SQLite or PostgreSQL + pgvector through Docker Compose; optional administrator API key |
+| Overview analytics | Demonstration | Interactive department distribution and usage charts populated by simulated data |
+| MCP / Agents / Assets | Planned | Navigation and placeholder pages; registry and governance backends are not implemented |
 
 ## Quick start
 
-Requirements: Python 3.12+ and [uv](https://docs.astral.sh/uv/).
+Install **Python 3.12+** and [uv](https://docs.astral.sh/uv/), then:
 
 ```bash
 git clone https://github.com/choizingnim/SBMS.git
 cd SBMS
 uv sync --frozen
-uv run sbms serve
+uv run aims serve
 ```
 
-Open **http://127.0.0.1:8000** for the management interface or **http://127.0.0.1:8000/docs** for interactive API documentation. SQLite and packages are created under `.sbms/`.
+Open [the workspace](http://127.0.0.1:8000) or [interactive API documentation](http://127.0.0.1:8000/docs). The server creates local data in `.sbms/`.
 
-In another terminal:
+In a second terminal, populate the library and try the retrieval flow:
 
 ```bash
-# Import eight examples and evaluate keyword / semantic / hybrid retrieval.
+# Import eight example skills and compare all three retrieval modes.
 uv run python benchmarks/evaluate.py --seed
-# Ask for a capability in either language.
-uv run sbms search '从 PDF 中提取表格' --namespace demo
-# Demonstrate agent discovery and loading an exact revision.
+
+# Discover a capability across the demo library.
+uv run aims search '从 PDF 报告中提取表格' --namespace demo
+
+# Let an agent client load the selected skill's exact revision.
 uv run python examples/agent_client.py
 ```
 
-The first import or semantic query downloads the local multilingual model (about 220 MB; internet access required). Subsequent inference runs locally. The model and package cache are excluded from Git. For immediate keyword-only use:
+The first semantic operation downloads a multilingual embedding model of approximately **220 MB**. Inference then runs locally. For a keyword-only start, use `SBMS_EMBEDDING_PROVIDER=none uv run aims serve` and search with `--mode keyword`. After enabling embeddings, run `uv run aims reindex` to index existing revisions.
+
+> **Compatibility:** the GitHub repository, Python package (`sbms`), `SBMS_*` configuration variables and `.sbms/` data directory retain their original names. Both `aims` and `sbms` CLI commands work. Existing v0.2 data uses the same database schema.
+
+## A tour of the workspace
+
+### 1. Browse the organization
+
+The department directory groups skills into Development, Operations, Marketing, Finance, Human Resources, Product and Sales. Select a department to browse its library; use Overview to explore the visualization concept.
+
+![AIMS department overview with a usage curve and department distribution](docs/images/department-overview.png)
+
+> **Demo data:** the screenshot's **10,000 skills**, **+12.8% growth**, department totals and invocation curve are simulated presentation data. They are not live telemetry, a measured deployment size, or evidence of a 10,000-skill performance benchmark. The actual skill list is backed by the API.
+
+### 2. Find and inspect a skill
+
+Inside a department, the responsive catalog provides search, filters and pagination. Open a skill to inspect its instructions, files and revision history; import a replacement package to create a new version.
+
+![AIMS Development library with a three-column skill catalog, search and pagination](docs/images/skill-library.png)
+*This screenshot includes the bundled examples and simulated Development packages. The optional command below adds 50 clearly labeled demonstration skills through the API; it does not add execution history.*
 
 ```bash
-SBMS_EMBEDDING_PROVIDER=none uv run sbms serve
-uv run sbms import examples/skills/pdf-tables --namespace demo
-uv run sbms search 'PDF 表格' --mode keyword
+# Run against the local server after importing the eight examples.
+uv run python scripts/seed_development_skills.py
 ```
 
-After enabling a model, run `uv run sbms reindex` to index previously imported revisions. Hybrid/semantic requests return an explicit error when embeddings are disabled; they never silently pretend to use semantic search.
+New UI imports use the selected department as the namespace. Existing `demo` skills have a read-only department mapping, and other unassigned namespaces appear under Development. Departments currently organize the catalog; they are not access-control boundaries. The CLI and API still support global search without a department filter.
 
-## Docker: PostgreSQL + pgvector
+## From a task to a reusable capability
+
+An agent queries the library with a task description, receives a small ranked set of summaries, chooses a skill, and loads its pinned revision. Supporting resources can be fetched individually when needed. Skill execution remains in the agent runtime.
+
+```bash
+# Import a real skill directory into a department.
+uv run aims import ./my-skill --namespace development --tags review,code
+
+# Search, publish a new revision, and export a historical package.
+uv run aims search 'review an API change' --namespace development --limit 5
+uv run aims import ./my-skill --skill-id SKILL_ID --tags review,code
+uv run aims export SKILL_ID 1 ./skill-r1.zip
+```
+
+Replace `SKILL_ID` with the identifier returned by import or listing. Each revision upload provides the complete package, tags and source. See the [API guide](docs/api.md) for status changes, version switching and resource loading.
+
+## Run with PostgreSQL
 
 ```bash
 cp .env.example .env
 docker compose up --build -d
 ```
 
-The interface is available at http://127.0.0.1:8000. PostgreSQL data, skill packages and the model cache use named volumes. `docker compose down` preserves them; `docker compose down -v` deletes them. The database is not published to the host. The API port binds to localhost by default.
+Compose starts AIMS and PostgreSQL + pgvector, binding the application to `127.0.0.1:8000`. Packages, model cache and database data persist in named volumes. `docker compose down` preserves them; adding `-v` deletes them.
 
-Set `SBMS_API_KEY` before sharing the service beyond your machine. All `/api/v1/*` routes then require `Authorization: Bearer <key>`; the browser interface has a key input. This release has one administrator key, **not** per-user or per-namespace authorization. Health and API schema pages remain public. Use a TLS reverse proxy for a remote deployment.
+For shared deployments, configure `SBMS_API_KEY` and TLS. Authentication currently uses one administrator key; per-user roles and tenant isolation are planned. All settings, embedding-provider options and deployment details are in [Configuration](docs/configuration.md).
 
-## What you can do
+## Project structure
 
-| Capability | v0.2 behavior |
-|---|---|
-| Import / export | ZIP packages with `SKILL.md`, scripts, references and assets; file bytes retained |
-| CRUD | Create, read, revise, soft-delete and restore skills |
-| Versions | Immutable content snapshots; activate any existing revision without overwriting history |
-| Organization | Namespace + name uniqueness, revision tags, source and content SHA-256 |
-| Keyword search | SQLite FTS5 or PostgreSQL full-text search; Latin tokens and CJK character/bigram tokens |
-| Semantic search | Local multilingual FastEmbed model, or a configurable OpenAI-compatible embeddings API |
-| Hybrid search | Reciprocal rank fusion (RRF) of keyword and vector rankings |
-| Filters | Active current versions only; namespace and all requested tags applied before final top-k |
-| Agent access | Search summaries, load pinned instructions, fetch individual resources or the whole package |
-| Management | Browser interface, CLI, OpenAPI documentation and bearer authentication |
-
-## CLI examples
-
-```bash
-uv run sbms import ./my-skill --namespace team --tags research,pdf --source https://example.org/source
-uv run sbms list --namespace team
-uv run sbms search 'summarize an academic paper' --mode hybrid --limit 5
-# Replace SKILL_ID with the id returned by import/list.
-uv run sbms import ./my-skill --skill-id SKILL_ID --tags research,pdf
-uv run sbms export SKILL_ID 1 ./skill-r1.zip
-uv run sbms reindex
+```text
+src/sbms/             API, storage, package validation, embeddings, retrieval and CLI
+  static/             AIMS interface, logo, fonts and browser assets
+docs/                 Architecture, API, configuration, roadmap and verification
+  images/             The three screenshots shown in this README
+examples/             Eight example skills and the agent client
+scripts/              Demo seeding and optional artwork tooling
+benchmarks/           Bilingual retrieval smoke evaluation
+tests/                Storage, search, authentication and department regression tests
 ```
 
-Revision uploads supply the complete new package, tags and source; omitted tags/source become empty rather than inheriting old values. `SBMS_URL` selects a different server; export `SBMS_API_KEY` for authenticated CLI calls. Use `/docs` or the interface to change status, switch the active revision or soft-delete.
+The application remains a modular monolith. Skill identity, immutable revisions and rebuildable indexes are separate. SQLite uses FTS5 and in-process vector similarity; PostgreSQL uses full-text search and pgvector cosine distance. [Read the architecture](docs/architecture.md).
 
-## Configuration
-
-Copy `.env.example` to `.env` for server settings. CLI connection settings are shell environment variables.
-
-| Variable | Default / purpose |
-|---|---|
-| `SBMS_DATABASE_URL` | `sqlite:///.sbms/sbms.db`; Compose supplies a PostgreSQL connection |
-| `SBMS_DATA_DIR` | `.sbms`; packages and downloaded models |
-| `SBMS_EMBEDDING_PROVIDER` | `fastembed`, `openai`, or `none` |
-| `SBMS_EMBEDDING_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` |
-| `SBMS_EMBEDDING_BASE_URL` | `https://api.openai.com/v1`; only used by `openai` provider |
-| `SBMS_EMBEDDING_API_KEY` | Credentials for the configured embedding endpoint |
-| `SBMS_API_KEY` | Optional shared administrator bearer key |
-| `SBMS_MAX_UPLOAD_BYTES` | 20 MiB compressed ZIP limit |
-| `SBMS_MAX_PACKAGE_BYTES` | 50 MiB uncompressed package limit |
-| `SBMS_MAX_PACKAGE_FILES` | 2,000 archive entries |
-
-For a remote embedding API set the provider, model, base URL and credentials together. Skill names/descriptions and search queries are sent to that provider. Local FastEmbed keeps inference on your machine. Changing the provider/model/endpoint requires reindexing. A model's vectors are never mixed with a different configured model.
-
-## Development and verification
+## Development and scope
 
 ```bash
 uv sync --frozen
@@ -111,16 +138,21 @@ uv run pytest -q
 uv build
 ```
 
-Tests use an explicitly labeled deterministic embedding fixture to exercise ranking and filtering without network access. `benchmarks/evaluate.py` uses the **real configured model**. The eight bundled examples are a smoke evaluation, not evidence of production-scale retrieval quality. PostgreSQL tests require a dedicated database named `sbms_test`; see [verification](docs/verification.md).
+CI runs the regression suite on SQLite and PostgreSQL. The [verification notes](docs/verification.md) distinguish automated tests, the original real-model smoke benchmark, and the simulated UI statistics.
 
-## Scope and limitations
+This release uses exact vector retrieval and synchronous indexing. Large-library latency, concurrency and retrieval quality still need representative evaluation. Approval workflows, resource-level authorization, MCP connectivity, dependency resolution, execution feedback and automated evolution are on the [roadmap](docs/roadmap.md).
 
-v0.2 uses exact vector similarity for predictable filtered results. SQLite evaluates vectors in process; PostgreSQL uses pgvector cosine distance. This release does not claim ANN acceleration or a validated 10,000-skill latency target. The current retrieval path materializes eligible metadata; scale, concurrent indexing and query latency need profiling on your own corpus.
+## Documentation
 
-The default semantic model truncates inputs to 128 tokens. Embeddings use skill name + description; keyword search additionally indexes tags and instructions. Short, specific descriptions matter. CJK bigrams provide a basic Chinese keyword baseline rather than linguistic segmentation.
-
-SkillQL, dependency resolution, execution/sandboxing, automatic composition, multi-tenant permissions, Git sync and an MCP adapter are planned, not implemented. Initial schema creation is automatic; this first release has no upgrade migrations from another SBMS schema. Back up both the database and package directory together.
+| Read | Purpose |
+|---|---|
+| [Architecture](docs/architecture.md) | Data ownership, package revisions, retrieval and department behavior |
+| [API guide](docs/api.md) | Endpoints, filters and agent integration |
+| [Configuration](docs/configuration.md) | Environment variables, model providers, deployment and compatibility |
+| [Roadmap](docs/roadmap.md) | Delivered capabilities and the next implementation milestones |
+| [Verification](docs/verification.md) | Test commands, measured results and their limits |
+| [Changelog](CHANGELOG.md) | Evolution from SBMS v0.2 to AIMS v0.3 |
 
 ## License
 
-[MIT](LICENSE). Bundled example skills are also MIT. Dependencies and downloaded embedding models retain their own licenses. Imported third-party skills retain their original licensing; importing does not relicense them.
+[MIT](LICENSE) for project code and bundled example skills. Imported skills, dependencies and embedding models retain their own licenses. Bundled Geist font notices are included in [the font directory](src/sbms/static/fonts/geist/). Optional outlined artwork has separate [source and usage notes](src/sbms/static/home-type/README.md).

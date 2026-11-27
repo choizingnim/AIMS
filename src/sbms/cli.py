@@ -6,7 +6,7 @@ import typer
 from sbms.client import client
 from sbms.packages import pack_directory
 
-app = typer.Typer(help="SBMS: Manage Skills Like Databases.", no_args_is_help=True)
+app = typer.Typer(help="AIMS: Agent Infrastructure Management System.", no_args_is_help=True)
 
 
 def show(response):

@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sbms import __version__
 from sbms.config import Settings
 from sbms.database import create_database
+from sbms.departments import DEPARTMENTS, Department, department_filter, department_for_skill
 from sbms.embeddings import Embeddings
 from sbms.models import Revision, RevisionTag, Skill
 from sbms.packages import parse_package, save_package
@@ -37,7 +38,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
         engine.dispose()
 
     app = FastAPI(
-        title="SBMS",
+        title="AIMS",
         version=__version__,
         lifespan=lifespan,
         description="Versioned skill storage and hybrid retrieval. Skills are never executed.",
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
             "id": skill.id,
             "name": skill.name,
             "namespace": skill.namespace,
+            "department": department_for_skill(skill),
             "status": skill.status,
             "current_revision": skill.current_revision,
             "revision": revision.number,
@@ -211,6 +213,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     def list_skills(
         db: DB,
         namespace: str | None = None,
+        department: Department | None = None,
         status: str | None = None,
         limit: int = Query(50, ge=1, le=200),
         offset: int = Query(0, ge=0),
@@ -222,6 +225,8 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
         )
         if namespace:
             statement = statement.where(Skill.namespace == namespace)
+        if department:
+            statement = statement.where(department_filter(department))
         statement = statement.where(Skill.status == status if status else Skill.status != "deleted")
         count = db.scalar(select(func.count()).select_from(statement.subquery()))
         rows = db.execute(
@@ -338,7 +343,24 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=static), name="static")
 
     @app.get("/", include_in_schema=False)
+    @app.get("/skills", include_in_schema=False)
+    @app.get("/mcp", include_in_schema=False)
+    @app.get("/agents", include_in_schema=False)
+    @app.get("/assets", include_in_schema=False)
     def home():
+        return FileResponse(static / "index.html")
+
+    @app.get("/skills/{department}", include_in_schema=False)
+    def department_page(department: str):
+        if department not in DEPARTMENTS:
+            raise HTTPException(404, "Department not found")
+        return FileResponse(static / "index.html")
+
+    @app.get("/skills/{department}/{skill_id}", include_in_schema=False)
+    def skill_page(department: str, skill_id: str):
+        if department not in DEPARTMENTS:
+            raise HTTPException(404, "Department not found")
+        # Serve the page shell; the protected API resolves skill data in the browser.
         return FileResponse(static / "index.html")
 
     return app

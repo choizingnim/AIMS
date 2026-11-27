@@ -3,6 +3,7 @@ import re
 import numpy as np
 from sqlalchemy import select, text
 
+from sbms.departments import department_filter, department_for_skill
 from sbms.models import Revision, RevisionTag, Skill
 from sbms.schemas import SearchRequest
 
@@ -27,6 +28,8 @@ def eligible(request: SearchRequest):
     )
     if request.namespace:
         statement = statement.where(Skill.namespace == request.namespace)
+    if request.department:
+        statement = statement.where(department_filter(request.department))
     for tag in request.tags:
         statement = statement.where(
             select(RevisionTag.revision_id)
@@ -106,6 +109,7 @@ def search(session, request: SearchRequest, embedder):
             {
                 "skill_id": skill.id,
                 "namespace": skill.namespace,
+                "department": department_for_skill(skill),
                 "name": skill.name,
                 "revision": revision.number,
                 "description": revision.description,

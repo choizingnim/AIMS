@@ -1,6 +1,6 @@
 # Architecture
 
-SBMS separates a stable skill identity from immutable content revisions and rebuildable retrieval data.
+AIMS separates a stable skill identity from immutable content revisions and rebuildable retrieval data.
 
 ## Data ownership
 
@@ -20,13 +20,23 @@ Namespace/name and skill/revision uniqueness constraints reject concurrent confl
 
 ## Retrieval
 
-1. Select active current revisions, filtered by namespace and every requested tag.
+1. Select active current revisions, filtered by namespace, department and every requested tag.
 2. Keyword retrieval: SQLite FTS5 BM25 or PostgreSQL `ts_rank_cd`, using Latin tokens and CJK characters/bigrams. Backend lexical scores differ and should not be compared directly.
 3. Semantic retrieval: normalized multilingual embeddings of name + description. SQLite uses exact dot products; PostgreSQL uses pgvector exact cosine distance. Model fingerprints include provider/model and remote endpoint.
 4. Hybrid retrieval: RRF with k=60, over up to max(100, 5 × requested limit) candidates per ranking. Returned channel scores explain which retrieval paths contributed. RRF is a rank score, not a probability.
 5. Return summaries and pinned revision URLs. The agent loads instructions and resources separately, avoiding whole-library context injection.
 
-Only embeddings matching the current configured fingerprint participate. A partial index produces an explicit warning. Reindexing is synchronous and transactional in v0.2; large libraries require a future background-job implementation. Exact search avoids ANN post-filter recall problems but has linear cost. Current eligibility metadata is materialized in memory; optimize after profiling a realistic corpus.
+Only embeddings matching the current configured fingerprint participate. A partial index produces an explicit warning. Reindexing is synchronous and transactional in v0.3; large libraries require a future background-job implementation. Exact search avoids ANN post-filter recall problems but has linear cost. Current eligibility metadata is materialized in memory; optimize after profiling a realistic corpus.
+
+## Department workspace
+
+The frontend is a static HTML/CSS/JavaScript application served by FastAPI. `/` introduces AIMS, `/skills` lists the seven departments, `/skills/{department}` opens a catalog, and `/skills/{department}/{skill_id}` supports direct links to details. `/mcp`, `/agents` and `/assets` serve placeholder views; `/mcp` is not an MCP protocol endpoint.
+
+Department grouping is derived at read time, without adding tables or rewriting packages. A recognized department namespace wins. The eight bundled `demo` skills have an explicit grouping; all other namespaces fall back to Development. List and search filters use the same SQL expression, and summaries expose a `department` field. Department and namespace are independent request filters and both apply when supplied.
+
+New browser imports use the selected department namespace. Browser search stays within that department, while REST and CLI callers can search globally. Department views are organization aids, not access controls.
+
+The catalog and skill details use the real API. Overview totals, the growth percentage and per-skill usage curves come from deterministic demonstration data in `static/app.js`. They are not computed from the skill database or execution events. The optional `scripts/seed_development_skills.py` imports 50 labeled sample packages; it does not synthesize execution telemetry.
 
 ## Security boundary
 
@@ -36,4 +46,8 @@ Agent runtimes enforce execution permissions. For public deployments, add TLS, r
 
 ## Standard compatibility
 
-The baseline is the [Agent Skills specification](https://agentskills.io/specification). SBMS requires `name` and `description`; it retains optional fields and unknown JSON-compatible frontmatter. Input/output schemas, dependencies and permission policies are not required by SBMS and are not enforced in v0.2. Frontmatter extensions remain distinct from native SBMS identity/version metadata.
+The baseline is the [Agent Skills specification](https://agentskills.io/specification). AIMS requires `name` and `description`; it retains optional fields and unknown JSON-compatible frontmatter. Input/output schemas, dependencies and permission policies are not required by AIMS and are not enforced in v0.3. Frontmatter extensions remain distinct from native identity/version metadata.
+
+## Evolution beyond Skills
+
+v0.3 keeps the modular monolith and the v0.2 persisted schema. MCP service registrations, Agent records, dependency edges, run events and evaluations are proposed extensions, not existing models. Introduce their contracts and migrations incrementally; the [roadmap](roadmap.md) prioritizes a working skill-to-tool integration before a generalized asset governance layer.

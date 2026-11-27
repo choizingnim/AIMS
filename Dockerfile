@@ -10,4 +10,4 @@ RUN uv sync --frozen --no-dev && useradd --create-home --uid 10001 sbms && mkdir
 USER sbms
 ENV SBMS_DATA_DIR=/data
 EXPOSE 8000
-CMD ["sbms", "serve", "--host", "0.0.0.0"]
+CMD ["aims", "serve", "--host", "0.0.0.0"]
