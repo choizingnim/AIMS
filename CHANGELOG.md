@@ -2,7 +2,7 @@
 
 ## 0.3.0 — 2026-11-27
 
-AIMS (Agent Infrastructure Management System) introduces a departmental workspace around the existing Skill foundation. The repository and Python package retain the SBMS name for compatibility.
+AIMS (Agent Infrastructure Management System) introduces a departmental workspace around the existing Skill foundation. The GitHub repository is now `choizingnim/AIMS`; the Python package retains the `sbms` name for compatibility.
 
 - New platform home, seven department views, responsive skill catalog and dedicated skill-detail routes.
 - Department filtering for list and search APIs, with read-only grouping of existing demo skills and no database schema change.

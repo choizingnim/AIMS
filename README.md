@@ -3,8 +3,8 @@
   <h1>Agent Infrastructure Management System</h1>
   <p><strong>Make organizational expertise discoverable, reusable, and versioned.</strong></p>
   <p>
-    <a href="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml"><img src="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <a href="https://github.com/choizingnim/SBMS/releases"><img src="https://img.shields.io/github/v/release/choizingnim/SBMS?color=24292f" alt="Latest release"></a>
+    <a href="https://github.com/choizingnim/AIMS/actions/workflows/ci.yml"><img src="https://github.com/choizingnim/AIMS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/choizingnim/AIMS/releases"><img src="https://img.shields.io/github/v/release/choizingnim/AIMS?color=24292f" alt="Latest release"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT license"></a>
     <img src="https://img.shields.io/badge/Python-3.12%2B-24292f" alt="Python 3.12 or newer">
   </p>
@@ -37,8 +37,8 @@ AIMS is a self-hosted workspace for organizing the capabilities that agents can 
 Install **Python 3.12+** and [uv](https://docs.astral.sh/uv/), then:
 
 ```bash
-git clone https://github.com/choizingnim/SBMS.git
-cd SBMS
+git clone https://github.com/choizingnim/AIMS.git
+cd AIMS
 uv sync --frozen
 uv run aims serve
 ```
@@ -60,7 +60,7 @@ uv run python examples/agent_client.py
 
 The first semantic operation downloads a multilingual embedding model of approximately **220 MB**. Inference then runs locally. For a keyword-only start, use `SBMS_EMBEDDING_PROVIDER=none uv run aims serve` and search with `--mode keyword`. After enabling embeddings, run `uv run aims reindex` to index existing revisions.
 
-> **Compatibility:** the GitHub repository, Python package (`sbms`), `SBMS_*` configuration variables and `.sbms/` data directory retain their original names. Both `aims` and `sbms` CLI commands work. Existing v0.2 data uses the same database schema.
+> **Compatibility:** the GitHub repository is now `choizingnim/AIMS`. The Python package (`sbms`), `SBMS_*` configuration variables and `.sbms/` data directory retain their original names. Both `aims` and `sbms` CLI commands work. Existing v0.2 data uses the same database schema.
 
 ## A tour of the workspace
 

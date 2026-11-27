@@ -3,8 +3,8 @@
   <h1>Agent Infrastructure Management System</h1>
   <p><strong>让组织经验成为可发现、可复用、可追溯的能力资产。</strong></p>
   <p>
-    <a href="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml"><img src="https://github.com/choizingnim/SBMS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <a href="https://github.com/choizingnim/SBMS/releases"><img src="https://img.shields.io/github/v/release/choizingnim/SBMS?color=24292f" alt="最新版本"></a>
+    <a href="https://github.com/choizingnim/AIMS/actions/workflows/ci.yml"><img src="https://github.com/choizingnim/AIMS/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+    <a href="https://github.com/choizingnim/AIMS/releases"><img src="https://img.shields.io/github/v/release/choizingnim/AIMS?color=24292f" alt="最新版本"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-24292f" alt="MIT 许可证"></a>
     <img src="https://img.shields.io/badge/Python-3.12%2B-24292f" alt="Python 3.12 及以上">
   </p>
@@ -37,8 +37,8 @@ AIMS 是一个可以自行部署的 Agent 能力管理工作空间。它由 **SB
 安装 **Python 3.12+** 和 [uv](https://docs.astral.sh/uv/)，然后运行：
 
 ```bash
-git clone https://github.com/choizingnim/SBMS.git
-cd SBMS
+git clone https://github.com/choizingnim/AIMS.git
+cd AIMS
 uv sync --frozen
 uv run aims serve
 ```
@@ -60,7 +60,7 @@ uv run python examples/agent_client.py
 
 首次语义操作会下载约 **220 MB** 的多语言模型，后续在本机计算。暂时只使用关键词时，可运行 `SBMS_EMBEDDING_PROVIDER=none uv run aims serve`，并使用 `--mode keyword` 搜索；之后启用模型，再执行 `uv run aims reindex`。
 
-> **升级兼容：**GitHub 仓库、Python 包名 `sbms`、`SBMS_*` 环境变量和 `.sbms/` 数据目录沿用原名。新增 `aims` 命令，原 `sbms` 命令继续可用。v0.3 与 v0.2 使用相同数据库结构。
+> **升级兼容：**GitHub 仓库已更名为 `choizingnim/AIMS`；Python 包名 `sbms`、`SBMS_*` 环境变量和 `.sbms/` 数据目录沿用原名。新增 `aims` 命令，原 `sbms` 命令继续可用。v0.3 与 v0.2 使用相同数据库结构。
 
 ## 界面导览
 
